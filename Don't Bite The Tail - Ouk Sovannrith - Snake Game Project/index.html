@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Don't Bite the Tail!</title>
+    <link rel="icon" type="image/png" href="image/Icon.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+</head>
+<body>
+
+    <div id="intro-screen" class="screen">
+        <h1 class="game-title">DON'T BITE THE TAIL!</h1>
+        <p class="blink">CLICK ANYWHERE TO START</p>
+    </div>
+
+    <div id="main-menu" class="screen hidden">
+        <div class="menu-box">
+            <button id="continue-btn" class="disabled-btn" disabled onclick="continueGame()">CONTINUE</button>
+            <button onclick="openDifficultySelect()">NEW GAME</button>
+            <button onclick="showSkins()">SKINS</button>
+            <button onclick="showHighScores()">HIGH SCORE</button>
+            <button onclick="showSettings()">SETTINGS</button>
+        </div>
+    </div>
+
+    <div id="skins-screen" class="screen hidden">
+        <div class="modal-box large-modal">
+            <h3>COSMETIC DISPENSARY</h3>
+            
+            <div class="skins-container">
+                <div class="cosmetic-section">
+                    <h4>🐍 SNAKE DESIGN</h4>
+                    <div class="cosmetic-grid">
+                        <button class="skin-card active" onclick="selectSnakeSkin('classic')">
+                            <span class="color-preview classic-preview"></span>
+                            <h5>Classic Green</h5>
+                        </button>
+                        <button class="skin-card" onclick="selectSnakeSkin('ruby')">
+                            <span class="color-preview ruby-preview"></span>
+                            <h5>Ruby Dragon</h5>
+                        </button>
+                        <button class="skin-card" onclick="selectSnakeSkin('cyber')">
+                            <span class="color-preview cyber-preview"></span>
+                            <h5>Neon Cyber</h5>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cosmetic-section">
+                    <h4>🍉 FRUIT VARIETY</h4>
+                    <div class="cosmetic-grid">
+                        <button class="skin-card active" onclick="selectFruitSkin('classic')">
+                            <div class="fruit-preview-wrapper">🍒</div>
+                            <h5>Red Berry</h5>
+                        </button>
+                        <button class="skin-card" onclick="selectFruitSkin('raspberry')">
+                            <div class="fruit-preview-wrapper">🍓</div>
+                            <h5>Raspberry</h5>
+                        </button>
+                        <button class="skin-card" onclick="selectFruitSkin('grape')">
+                            <div class="fruit-preview-wrapper">🍇</div>
+                            <h5>Grape</h5>
+                        </button>
+                        <button class="skin-card" onclick="selectFruitSkin('watermelon')">
+                            <div class="fruit-preview-wrapper">🍉</div>
+                            <h5>Watermelon</h5>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="return-menu-btn" onclick="closeSkins()">🔙 BACK TO MENU</button>
+        </div>
+    </div>
+
+    <div id="highscores-screen" class="screen hidden">
+        <div class="modal-box medium-modal">
+            <h3>🏆 HALL OF FAME 🏆</h3>
+            
+            <div id="highscores-list" class="score-board-table">
+                </div>
+
+            <button class="return-menu-btn" style="margin-top: 20px;" onclick="closeHighScores()">🔙 BACK TO MENU</button>
+        </div>
+    </div>
+
+    <div id="difficulty-modal" class="screen hidden">
+        <div class="modal-box">
+            <h3>SELECT DIFFICULTY</h3>
+            <button onclick="selectDifficulty('easy')">🌱 EASY</button>
+            <button onclick="selectDifficulty('medium')">🐍 NORMAL</button>
+            <button onclick="selectDifficulty('hard')">🔥 HARD</button>
+            
+            <button id="mode-toggle-btn" onclick="toggleWallMode()" style="background-color: #1e3a2f; margin-top: 15px; border-color: #4ade80;">
+                🛑 MODE: CLASSIC WALLS
+            </button>
+            
+            <button class="modal-cancel" onclick="closeDifficultySelect()">CANCEL</button>
+        </div>
+    </div>
+
+    <div id="settings-screen" class="screen hidden">
+        <div class="settings-box">
+            <h2>SETTINGS</h2>
+            
+            <div class="setting-row">
+                <label for="bgm-slider">Music Volume:</label>
+                <input type="range" id="bgm-slider" min="0" max="1" step="0.1" value="0.5" oninput="updateBGMVolume(this.value)">
+            </div>
+            
+            <div class="setting-row">
+                <label for="sfx-slider">SFX Volume:</label>
+                <input type="range" id="sfx-slider" min="0" max="1" step="0.1" value="0.7" oninput="updateSFXVolume(this.value)">
+                <button onclick="testBiteSound()" class="test-btn">🔊 Test Bite</button>
+            </div>
+            
+            <div class="secret-cheat-row" onclick="triggerSecretCheat()">
+                <small class="subtle-text">Version 1.0.0 © 2026</small>
+            </div>
+
+            <div class="settings-row" style="margin-top: 20px; border-top: 2px solid #4a2c11; padding-top: 15px; width: 100%;">
+                <span style="color: #f4ebd0; font-size: 14px; display: block; margin-bottom: 8px;">⚠️ DATABASE MANAGEMENT</span>
+                <button onclick="resetLeaderboardData()" class="reset-data-btn">💥 RESET LEADERBOARD</button>
+            </div>
+            
+            <button class="back-btn" onclick="closeSettings()">BACK TO MENU</button>
+        </div>
+    </div>
+    
+    <div id="game-screen" class="screen hidden">
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="1520" height="680"></canvas>
+            
+            <div id="score-display">Score: 0</div>
+            <button id="pause-btn" onclick="pauseGame()">⏸ PAUSE</button>
+        </div>
+    </div>
+
+    <div id="pause-modal" class="screen hidden">
+        <div class="modal-box">
+            <h3 id="pause-title">GAME PAUSED</h3>
+            
+            <div id="countdown-display" class="hidden">3</div>
+
+            <div id="pause-menu-buttons">
+                <button onclick="resumeGame()">▶ CONTINUE</button>
+                <button onclick="restartGame()">🔄 REPLAY</button>
+                <button onclick="showSettings()">⚙ SETTINGS</button>
+                <button class="modal-cancel" onclick="exitToMenu()">🚪 EXIT TO MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameover-modal" class="screen hidden">
+        <div class="modal-box" style="border-color: #ef4444;">
+            <h3 id="gameover-title" style="color: #ef4444; text-shadow: 2px 2px 4px rgba(239,68,68,0.3);">GAME OVER</h3>
+            
+            <p id="death-reason-display" style="color: #f4ebd0; margin-bottom: 5px; font-size: 16px;"></p>
+            <div id="gameover-score-display" style="color: #fbbf24; font-size: 24px; font-weight: bold; margin-bottom: 20px; text-shadow: 2px 2px 4px black;">Score: 0</div>
+
+            <div id="gameover-menu-buttons" style="width: 100%; max-width: 320px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;">
+                <button onclick="restartGame()" style="background-color: #4a2c11; border: 2px solid #d4a373; color: #f4ebd0; padding: 12px 15px; margin: 8px 0; font-family: 'Lucida Handwriting', cursive; font-size: 18px; font-weight: bold; border-radius: 10px; cursor: pointer; width: 100%; box-sizing: border-box; transition: transform 0.1s;">🔄 PLAY AGAIN</button>
+                <button onclick="openDifficultySelectFromGameOver()" style="background-color: #4a2c11; border: 2px solid #d4a373; color: #f4ebd0; padding: 12px 15px; margin: 8px 0; font-family: 'Lucida Handwriting', cursive; font-size: 18px; font-weight: bold; border-radius: 10px; cursor: pointer; width: 100%; box-sizing: border-box; transition: transform 0.1s;">🗺 CHANGE MODE</button>
+                <button onclick="exitToMenuFromGameOver()" style="background-color: #4a2c11; border: 2px solid #d4a373; color: #f4ebd0; padding: 12px 15px; margin: 8px 0; font-family: 'Lucida Handwriting', cursive; font-size: 18px; font-weight: bold; border-radius: 10px; cursor: pointer; width: 100%; box-sizing: border-box; transition: transform 0.1s;">🛑 EXIT TO MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="name-input-modal" class="screen hidden">
+        <div class="modal-box medium-modal">
+            <h3>NEW HIGH SCORE!</h3>
+            <p>Enter your name for the Hall of Fame:</p>
+            <input type="text" id="player-name-input" maxlength="12" placeholder="Enter name...">
+            <br><br>
+            <button class="return-menu-btn" onclick="submitCustomName()">SUBMIT RECORD</button>
+        </div>
+    </div>
+
+    <div id="reset-confirm-modal" class="screen hidden">
+        <div class="modal-box medium-modal">
+            <h3>⚠️ RESET DATA?</h3>
+            <p>Are you sure you want to wipe the Hall of Fame? This cannot be undone!</p>
+            <button class="return-menu-btn" onclick="executeReset()">YES, WIPE DATA</button>
+            <button class="return-menu-btn" onclick="hideResetModal()">CANCEL</button>
+        </div>
+    </div>
+
+    <div id="success-toast" class="screen hidden">
+    <div class="modal-box small-modal">
+        <h3 style="color: #4ade80;">SUCCESS!</h3>
+        <p id="success-msg">Records updated successfully.</p>
+    </div>
+</div>
+
+</body>
+</html>
